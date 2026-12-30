@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>六年级2103班 · 猜字谜 × 脑筋急转弯 融合闯关</title>
+<style>
+  :root{
+    --ink:#1e2942; --ink-soft:#5b6780; --muted:#8893a8;
+    --bg:#fff8ee; --card:#ffffff; --line:#ece2d3;
+    --orange:#ff6b4a; --orange-soft:#fff0ea;
+    --blue:#2f6fed; --blue-soft:#eaf1ff;
+    --teal:#14a085; --teal-soft:#e6f8f3;
+    --amber:#e69b00; --amber-soft:#fff6df;
+    --green:#189c68;
+    --shadow:0 12px 32px rgba(38,45,72,.08);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif;
+    color:var(--ink); background:var(--bg);
+    background-image:radial-gradient(circle at 12% 10%,rgba(255,107,74,.08) 0,transparent 24%),
+                     radial-gradient(circle at 88% 12%,rgba(47,111,237,.09) 0,transparent 22%);
+    min-height:100vh; line-height:1.6; padding:20px 16px 32px;
+  }
+  button,input{font-family:inherit}
+  button{cursor:pointer;border:0;outline:none}
+  button:focus-visible,input:focus-visible{outline:3px solid rgba(47,111,237,.45);outline-offset:2px}
+
+  /* 顶部班级横幅（居中窄栏） */
+  .hero{
+    max-width:900px;margin:0 auto 18px;
+    background:linear-gradient(125deg,#2f6fed 0%,#5a56e8 55%,#8455e6 100%);
+    color:#fff;padding:20px 24px;border-radius:22px;position:relative;overflow:hidden;
+    box-shadow:0 10px 26px rgba(66,75,190,.2);
+  }
+  .hero::before{content:"";position:absolute;width:200px;height:200px;background:rgba(255,255,255,.08);border-radius:50%;right:-50px;top:-100px}
+  .hero-inner{display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:relative}
+  .class-badge{
+    width:70px;height:70px;border-radius:20px;background:#fff;color:#4a48d8;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
+    box-shadow:0 8px 18px rgba(0,0,0,.14);transform:rotate(-4deg);
+  }
+  .class-badge b{font-size:24px;line-height:1;letter-spacing:-1px}
+  .class-badge span{font-size:10px;font-weight:700;margin-top:4px;letter-spacing:2px;color:var(--orange)}
+  .hero-text h1{font-size:clamp(19px,2.5vw,27px);line-height:1.3;font-weight:800}
+  .hero-text h1 em{font-style:normal;color:#ffd36e}
+  .hero-sub{margin-top:6px;font-size:12px;opacity:.92;display:flex;flex-wrap:wrap;gap:8px}
+  .hero-sub .tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:2px 10px;border-radius:999px;font-weight:600}
+  .hero-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .hero-btn{
+    background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);
+    padding:8px 13px;border-radius:11px;font-size:12px;font-weight:700;
+    display:inline-flex;align-items:center;gap:5px;transition:.2s;
+  }
+  .hero-btn:hover{background:rgba(255,255,255,.3);transform:translateY(-1px)}
+  .hero-btn svg{width:15px;height:15px}
+
+  .wrap{max-width:900px;margin:0 auto}
+
+  /* 工具条 */
+  .toolbar{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;
+    box-shadow:var(--shadow);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  }
+  .tool-label{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    padding:7px 16px;border-radius:999px;font-size:13px;font-weight:700;
+    background:#f4f0e8;color:var(--ink-soft);border:1px solid transparent;transition:.18s;
+  }
+  .chip:hover{background:#ebe4d8}
+  .chip.active[data-cat="zi"]{background:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,74,.25)}
+  .chip.active[data-cat="nao"]{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(47,111,237,.25)}
+  .chip.active[data-cat="xie"]{background:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(20,160,133,.25)}
+  .text-link{margin-left:auto;font-size:12px;font-weight:700;color:var(--blue);background:none;padding:6px 10px;border-radius:8px}
+  .text-link:hover{background:var(--blue-soft)}
+
+  /* 主卡片 */
+  .stage{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:26px 30px 24px;position:relative;overflow:hidden;
+  }
+  .stage::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,var(--orange),var(--amber),var(--teal),var(--blue))}
+  .stage-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .q-no{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.5px}
+  .badge{padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px}
+  .badge.zi{background:var(--orange-soft);color:var(--orange)}
+  .badge.nao{background:var(--blue-soft);color:var(--blue)}
+  .badge.xie{background:var(--teal-soft);color:var(--teal)}
+
+  .question{
+    font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.55;text-align:center;
+    padding:36px 18px 32px;min-height:180px;display:flex;align-items:center;justify-content:center;
+    position:relative;color:var(--ink);
+  }
+  .question::before,.question::after{
+    content:"";position:absolute;width:26px;height:26px;border:3px solid #f0e6d6;border-radius:8px;
+  }
+  .question::before{top:0;left:0;border-right:0;border-bottom:0}
+  .question::after{bottom:0;right:0;border-left:0;border-top:0}
+  body.big-text .question{font-size:clamp(28px,4vw,46px)}
+  body.big-text .answer-text{font-size:clamp(28px,3.8vw,44px)}
+
+  .hint-area,.answer-area{display:none;border-radius:14px;padding:16px 20px;margin:0 0 14px}
+  .hint-area.show{display:block;background:var(--amber-soft);border:1px solid #ffe5a8;color:#8c5e00}
+  .answer-area.show{display:block;background:linear-gradient(135deg,#f0fbf6,#eaf6ff);border:1px solid #cdeee2}
+  .hint-title{font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:4px}
+  .hint-text{font-size:16px;font-weight:700}
+  .answer-label{font-size:12px;font-weight:800;color:var(--teal);letter-spacing:1px}
+  .answer-text{font-size:clamp(24px,3vw,36px);font-weight:900;color:var(--green);margin:2px 0 8px}
+  .answer-exp{font-size:14px;color:var(--ink-soft);line-height:1.7}
+
+  .stage-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px}
+  .btn{
+    padding:11px 20px;border-radius:12px;font-size:14px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.18s;
+    border:1px solid transparent;
+  }
+  .btn svg{width:16px;height:16px}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:var(--orange);color:#fff;box-shadow:0 6px 16px rgba(255,107,74,.28)}
+  .btn-primary:hover{background:#f25734}
+  .btn-blue{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(47,111,237,.25)}
+  .btn-blue:hover{background:#225ad6}
+  .btn-ghost{background:#f5f1e9;color:var(--ink-soft);border-color:var(--line)}
+  .btn-ghost:hover{background:#ebe4d8;color:var(--ink)}
+
+  .nav-row{
+    display:flex;gap:10px;align-items:center;justify-content:space-between;
+    border-top:1px dashed var(--line);padding-top:16px;flex-wrap:wrap;
+  }
+  .kbd-tip{font-size:11px;color:var(--muted)}
+  .kbd{display:inline-block;padding:1px 6px;border:1px solid #ddd4c4;border-bottom-width:2px;border-radius:5px;background:#faf7f1;font-weight:700;color:var(--ink-soft);margin:0 2px}
+
+  /* 题库总览弹窗 */
+  .modal-mask{
+    display:none;position:fixed;inset:0;background:rgba(24,31,52,.55);z-index:50;
+    align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-mask.show{display:flex}
+  .modal{
+    background:var(--card);border-radius:22px;width:min(760px,100%);max-height:86vh;
+    display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden;
+  }
+  .modal-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .modal-head h2{font-size:17px;font-weight:800}
+  .modal-head .close{margin-left:auto;width:34px;height:34px;border-radius:10px;background:#f4f0e8;font-size:20px;color:var(--ink-soft)}
+  .modal-head .close:hover{background:#e8e0d2}
+  .modal-tools{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fcfaf6}
+  .search{flex:1;min-width:180px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff;color:var(--ink)}
+  .seg{display:inline-flex;background:#eee8dd;border-radius:10px;padding:3px}
+  .seg button{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:700;background:transparent;color:var(--ink-soft)}
+  .seg button.active{background:#fff;color:var(--blue);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .switch{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-soft);cursor:pointer}
+  .switch input{width:15px;height:15px;accent-color:var(--blue);cursor:pointer}
+  .modal-list{overflow-y:auto;padding:10px 20px 20px}
+  .bank-item{display:flex;gap:12px;align-items:flex-start;padding:11px 8px;border-bottom:1px dashed var(--line);cursor:pointer;border-radius:10px}
+  .bank-item:hover{background:#f8f5ee}
+  .bank-idx{font-size:12px;font-weight:800;color:var(--muted);min-width:38px;padding-top:2px}
+  .bank-body{flex:1;min-width:0}
+  .bank-q{font-size:14px;font-weight:700;color:var(--ink)}
+  .bank-a{font-size:12.5px;color:var(--teal);font-weight:700;margin-top:4px}
+  .bank-a.hidden{color:var(--muted);letter-spacing:2px}
+
+  .footer{text-align:center;margin-top:20px;font-size:12px;color:var(--muted);padding:0 16px}
+  .footer b{color:var(--blue)}
+
+  @media (max-width:620px){
+    body{padding:12px 12px 24px}
+    .hero{padding:16px;border-radius:18px}
+    .hero-inner{gap:10px}
+    .class-badge{width:58px;height:58px;border-radius:15px}
+    .class-badge b{font-size:20px}
+    .hero-right{margin-left:0}
+    .stage{padding:20px 16px}
+    .question{padding:26px 6px;min-height:150px}
+    .toolbar{padding:10px 12px}
+    .btn{padding:10px 14px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="class-badge"><b>2103</b><span>六年级</span></div>
+    <div class="hero-text">
+      <h1>六年级2103班 <em>猜字谜 × 脑筋急转弯</em> 融合闯关</h1>
+      <div class="hero-sub">
+        <span class="tag">班级专属趣味活动</span>
+        <span class="tag">152 道精选谜题</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <button class="hero-btn" id="btnBig" title="切换大字投影模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3M8 12h8M12 8v8"/></svg>
+        <span>大字模式</span>
+      </button>
+      <button class="hero-btn" id="btnBank" title="查看全部题目">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>
+        <span>题库总览</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <span class="tool-label">题目类型</span>
+    <div class="chips" id="catTabs">
+      <button class="chip active" data-cat="zi">猜字谜</button>
+      <button class="chip" data-cat="nao">脑筋急转弯</button>
+      <button class="chip" data-cat="xie">谐音字趣</button>
+    </div>
+    <button class="text-link" id="btnReset">重置本轮</button>
+  </div>
+
+  <section class="stage">
+    <div class="stage-head">
+      <span class="q-no" id="qNo">第 001 / 082 题</span>
+      <span class="badge zi" id="qCat">猜字谜</span>
+    </div>
+
+    <div class="question" id="qText">准备开始啦！</div>
+
+    <div class="hint-area" id="hintArea">
+      <div class="hint-title">阶梯提示</div>
+      <div class="hint-text" id="hintText"></div>
+    </div>
+
+    <div class="answer-area" id="answerArea">
+      <div class="answer-label">谜底 / 答案</div>
+      <div class="answer-text" id="ansText"></div>
+      <div class="answer-exp" id="ansExp"></div>
+    </div>
+
+    <div class="stage-actions">
+      <button class="btn btn-primary" id="btnReveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        揭晓答案
+      </button>
+      <button class="btn btn-blue" id="btnHint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.9.7 1.5 1.7 1.5 3.1h4c0-1.4.6-2.4 1.5-3.1A6 6 0 0 0 12 3z"/></svg>
+        给点提示
+      </button>
+      <button class="btn btn-ghost" id="btnRandom">随机换一题</button>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="btnPrev">上一题</button>
+      <span class="kbd-tip">快捷键：<span class="kbd">空格</span>揭晓答案 <span class="kbd">H</span>提示 <span class="kbd">←</span><span class="kbd">→</span>切题 <span class="kbd">R</span>随机</span>
+      <button class="btn btn-blue" id="btnNext">下一题</button>
+    </div>
+  </section>
+
+  <div class="footer">
+    <b>六年级2103班专属</b> · 猜字谜 × 脑筋急转弯融合活动 · 共 152 题 · 愿大家玩得开心，越猜越聪明
+  </div>
+</div>
+
+<div class="modal-mask" id="bankModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>2103班题库总览</h2>
+      <span class="badge zi" id="bankCount">82 题</span>
+      <button class="close" id="btnCloseBank" title="关闭">×</button>
+    </div>
+    <div class="modal-tools">
+      <input class="search" id="bankSearch" placeholder="输入关键词搜索题目或答案……">
+      <div class="seg" id="bankFilter">
+        <button class="active" data-f="all">全部</button>
+        <button data-f="zi">字谜</button>
+        <button data-f="nao">急转弯</button>
+        <button data-f="xie">谐音</button>
+      </div>
+      <label class="switch"><input type="checkbox" id="bankShowAnswer"> 显示答案</label>
+    </div>
+    <div class="modal-list" id="bankList"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  /* ============ 一、猜字谜 ============ */
+  {t:"zi",q:"一口咬掉牛尾巴。（打一字）",a:"告",e:"「牛」字去掉下面那一竖尾巴，再加上一个「口」，就是「告」。"},
+  {t:"zi",q:"一人跟着一人走。（打一字）",a:"从",e:"两个「人」一前一后跟着走，合成「从」。"},
+  {t:"zi",q:"三人同日去观花。（打一字）",a:"春",e:"「三」「人」「日」合起来是「春」，正是百花齐放的季节。"},
+  {t:"zi",q:"一加一不等于二。（打一字）",a:"王",e:"把加号也写进去：「一」＋「＋」＋「一」，正好是个「王」字。"},
+  {t:"zi",q:"上边小，下边大。（打一字）",a:"尖",e:"「小」在上、「大」在下，上小下大自然「尖」。"},
+  {t:"zi",q:"左边是太阳，右边是月亮。（打一字）",a:"明",e:"「日」＋「月」＝「明」，日月同辉，光芒明亮。"},
+  {t:"zi",q:"门里站着一个人。（打一字）",a:"闪",e:"「门」字框里加个「人」，一闪而过就是「闪」。"},
+  {t:"zi",q:"千里相逢。（打一字）",a:"重",e:"「千」和「里」碰面，上下叠起来就是「重」。"},
+  {t:"zi",q:"一人一张口。（打一字）",a:"合",e:"「人」字头下面加一个「口」，合起来是「合」。"},
+  {t:"zi",q:"田里长出一棵青草。（打一字）",a:"苗",e:"草字头「艹」加「田」，就是禾「苗」的「苗」。"},
+  {t:"zi",q:"一山更比一山高。（打一字）",a:"出",e:"一个「山」叠在另一个「山」上，两山相叠是「出」。"},
+  {t:"zi",q:"一只黑狗，不叫也不吼。（打一字）",a:"默",e:"「黑」＋「犬」（狗）＝「默」，安安静静不吭声。"},
+  {t:"zi",q:"舍得给予别人。（打一字）",a:"舒",e:"「舍」＋「予」（给予）＝「舒」，舍得付出，心里舒坦。"},
+  {t:"zi",q:"自己跟自己说话。（打一字）",a:"记",e:"言字旁「讠」加上「己」，把话记下来。"},
+  {t:"zi",q:"半推半就。（打一字）",a:"掠",e:"取「推」的一半「扌」，再取「就」的一半「京」，合成「掠」。"},
+  {t:"zi",q:"出力很少。（打一字）",a:"劣",e:"「少」＋「力」＝「劣」，力气小、表现差就是「劣」。"},
+  {t:"zi",q:"一边绿油油，一边红彤彤；一边怕大风，一边怕大雨。（打一字）",a:"秋",e:"「禾」是绿色、怕大风；「火」是红色、怕大雨，禾＋火＝「秋」。"},
+  {t:"zi",q:"一点一横长，口字在中央，大口张着嘴，小口里面藏。（打一字）",a:"高",e:"按笔画一层一层搭起来，正是「高」字。"},
+  {t:"zi",q:"四面围墙，中间种着一棵树。（打一字）",a:"困",e:"「口」像围墙，「木」是树，树被围在中间就是「困」。"},
+  {t:"zi",q:"十八张嘴，口在下方。（打一字）",a:"杏",e:"「十」和「八」合成「木」，下面加「口」是「杏」；若口在上方则是「呆」。"},
+  {t:"zi",q:"太阳挂在树梢上。（打一字）",a:"杲",e:"「日」在「木」之上，读作 gǎo，形容明亮的样子。"},
+  {t:"zi",q:"太阳落到树木下。（打一字）",a:"杳",e:"「日」在「木」之下，读作 yǎo，形容幽远、见不到踪影。"},
+  {t:"zi",q:"半个月亮。（打一字）",a:"胖",e:"「半」＋「月」＝「胖」。"},
+  {t:"zi",q:"一只小鸟落在嘴巴上。（打一字）",a:"鸣",e:"「口」＋「鸟」＝「鸣」，鸟儿开口叫就是鸣。"},
+  {t:"zi",q:"鱼和羊炖在一锅，味道特别好。（打一字）",a:"鲜",e:"「鱼」＋「羊」＝「鲜」，鱼羊为鲜，古人造字很有道理。"},
+  {t:"zi",q:"姑娘抱着小娃娃。（打一字）",a:"好",e:"「女」＋「子」＝「好」，有儿有女，美滋滋。"},
+  {t:"zi",q:"「土」和「也」肩并肩。（打一字）",a:"地",e:"「土」＋「也」＝「地」，脚下的土地。"},
+  {t:"zi",q:"人靠在树旁歇脚。（打一字）",a:"休",e:"「亻」（人）靠着「木」（树），停下来「休」息。"},
+  {t:"zi",q:"把手搭在眼睛上远望。（打一字）",a:"看",e:"「手」＋「目」＝「看」，手搭凉棚向远处看。"},
+  {t:"zi",q:"两棵树木肩并肩。（打一字）",a:"林",e:"「木」＋「木」＝「林」，成片的树叫树林。"},
+  {t:"zi",q:"三棵树木聚成片。（打一字）",a:"森",e:"三个「木」叠成「森」，树木多而密。"},
+  {t:"zi",q:"三个人排成行。（打一字）",a:"众",e:"三个「人」叠成「众」，人多就是众。"},
+  {t:"zi",q:"三块石头堆成堆。（打一字）",a:"磊",e:"三个「石」叠成「磊」，石头堆积的样子。"},
+  {t:"zi",q:"三个太阳齐发光。（打一字）",a:"晶",e:"三个「日」叠成「晶」，亮晶晶。"},
+  {t:"zi",q:"三股水流哗啦啦。（打一字）",a:"淼",e:"三个「水」叠成「淼」，读 miǎo，形容水势浩大。"},
+  {t:"zi",q:"三团火烧得旺。（打一字）",a:"焱",e:"三个「火」叠成「焱」，读 yàn，火花飞溅的样子。"},
+  {t:"zi",q:"两个太阳并排照。（打一字）",a:"昌",e:"「日」＋「日」＝「昌」，光明昌盛。"},
+  {t:"zi",q:"两个月亮并排挂。（打一字）",a:"朋",e:"「月」＋「月」＝「朋」，朋友并肩同行。"},
+  {t:"zi",q:"两个口字上下叠。（打一字）",a:"吕",e:"上下两个「口」就是「吕」。"},
+  {t:"zi",q:"「大」字头上顶一横。（打一字）",a:"天",e:"「大」上加一横，头顶上就是「天」。"},
+  {t:"zi",q:"「人」字头上加一横。（打一字）",a:"大",e:"「人」加一横张开双臂，就是「大」。"},
+  {t:"zi",q:"「大」字下面加一点。（打一字）",a:"太",e:"「大」下加一点是「太」，再大一点。"},
+  {t:"zi",q:"「王」字身上加一点。（打一字）",a:"玉",e:"「王」加一点是「玉」，玉石珍贵，那一点就是宝。"},
+  {t:"zi",q:"四四方方一个框，十字端坐在中央。（打一字）",a:"田",e:"「口」中间加个「十」，田字格就这样来。"},
+  {t:"zi",q:"「口」字中间加一横。（打一字）",a:"日",e:"「口」里加一横，太阳「日」就出来了。"},
+  {t:"zi",q:"「口」字中间加一竖。（打一字）",a:"中",e:"一竖穿过「口」的正中央，就是「中」。"},
+  {t:"zi",q:"十字架在「口」字上。（打一字）",a:"古",e:"「十」在「口」上方，是「古」，古往今来的古。"},
+  {t:"zi",q:"十字站在「口」字旁。（打一字）",a:"叶",e:"「口」在左、「十」在右，就是树叶的「叶」。"},
+  {t:"zi",q:"「又」字点一点。（打一字）",a:"叉",e:"「又」加一点，像叉子一样，是「叉」。"},
+  {t:"zi",q:"八把利刀。（打一字）",a:"分",e:"「八」＋「刀」＝「分」，用刀把它分开。"},
+  {t:"zi",q:"屋里养了一头猪。（打一字）",a:"家",e:"宝盖头「宀」是屋子，下面「豕」就是猪，合起来是「家」。"},
+  {t:"zi",q:"屋里坐着个小娃娃。（打一字）",a:"字",e:"「宀」下面加「子」，一个「字」就诞生了。"},
+  {t:"zi",q:"屋里有位姑娘，心里就踏实。（打一字）",a:"安",e:"「宀」＋「女」＝「安」，家家有女，平平安安。"},
+  {t:"zi",q:"屋子里放根木头，供人躺卧。（打一字）",a:"床",e:"「广」像屋檐，下面加「木」，就是「床」。"},
+  {t:"zi",q:"雨点落在田地上，轰隆一声响。（打一字）",a:"雷",e:"「雨」＋「田」＝「雷」，打雷时常常伴着大雨。"},
+  {t:"zi",q:"用眼睛打量树木。（打一字）",a:"相",e:"「木」＋「目」＝「相」，仔细端详就是「相」。"},
+  {t:"zi",q:"木字旁加个「交」，读书识字全靠它。（打一字）",a:"校",e:"「木」＋「交」＝「校」，我们每天去的学校。"},
+  {t:"zi",q:"三点水加个「青」，水亮又干净。（打一字）",a:"清",e:"「氵」＋「青」＝「清」，水清见底。"},
+  {t:"zi",q:"提手旁加个「丁」，伸出拳头。（打一字）",a:"打",e:"「扌」＋「丁」＝「打」。"},
+  {t:"zi",q:"草字头下面一个「早」。（打一字）",a:"草",e:"「艹」＋「早」＝「草」，小草早早发芽。"},
+  {t:"zi",q:"心里装着你。（打一字）",a:"您",e:"「你」＋「心」＝「您」，把别人放在心上，所以要用敬称。"},
+  {t:"zi",q:"门口挂着一颗心，心里烦闷。（打一字）",a:"闷",e:"「门」里加「心」＝「闷」，心被关在屋里透不过气。"},
+  {t:"zi",q:"门里有个「市」，人来人往。（打一字）",a:"闹",e:"「门」＋「市」＝「闹」，集市在门里，热闹极了。"},
+  {t:"zi",q:"门里种棵树，清闲自在。（打一字）",a:"闲",e:"「门」＋「木」＝「闲」，门前有树，闲适安静。"},
+  {t:"zi",q:"舌头尝到甘甜味。（打一字）",a:"甜",e:"「舌」＋「甘」＝「甜」，舌头尝到甘甜。"},
+  {t:"zi",q:"羊儿长得肥大，味道实在美。（打一字）",a:"美",e:"「羊」＋「大」＝「美」，古人说「羊大为美」。"},
+  {t:"zi",q:"禾苗晒着太阳，香喷喷。（打一字）",a:"香",e:"「禾」＋「日」＝「香」，粮食晒过太阳格外香。"},
+  {t:"zi",q:"一点一横长，一撇到南洋，南洋有个人，只有一寸长。（打一字）",a:"府",e:"「广」是点、横、撇；「人」＋「寸」是「付」，合起来是「府」。"},
+  {t:"zi",q:"「出」一半，「何」不可。（打一字）",a:"仙",e:"「出」取一半得「山」，「何」去掉「可」剩「亻」，山＋人＝「仙」。"},
+  {t:"zi",q:"忘了我的心。（打一字）",a:"亡",e:"「忘」字把底下的「心」拿掉，就剩下「亡」。"},
+  {t:"zi",q:"一箭穿心。（打一字）",a:"必",e:"一撇像箭一样穿过「心」字，就是「必」。"},
+  {t:"zi",q:"一字十三点，难在如何点。（打一字）",a:"汁",e:"「十」加上三点水「氵」，正好十三个点（十字的交叉点＋三点水），是「汁」。"},
+  {t:"zi",q:"画时圆，写时方；冬天短，夏天长。（打一字）",a:"日",e:"画太阳是圆的，写「日」字是方的；冬日短、夏日长，谜底是「日」。"},
+  {t:"zi",q:"一人加一把匕首。（打一字）",a:"化",e:"「亻」＋「匕」＝「化」；「花」字去掉草字头也是「化」。"},
+  {t:"zi",q:"女字旁加个「少」，年纪轻轻本领大。（打一字）",a:"妙",e:"「女」＋「少」＝「妙」，妙不可言。"},
+  {t:"zi",q:"口字旁加个「乞」，张开嘴巴。（打一字）",a:"吃",e:"「口」＋「乞」＝「吃」，张口吃东西。"},
+  {t:"zi",q:"口字旁加个「未」，用鼻子闻得到。（打一字）",a:"味",e:"「口」＋「未」＝「味」，酸甜苦辣都是味。"},
+  {t:"zi",q:"足字旁加个「各」，各走各的。（打一字）",a:"路",e:"「足」＋「各」＝「路」，路在脚下，各走各的路。"},
+
+  /* ============ 二、脑筋急转弯 ============ */
+  {t:"nao",q:"什么东西越洗越脏？",a:"水",e:"东西洗干净了，水却把脏东西都接了过来，越洗越浑浊。"},
+  {t:"nao",q:"什么门永远关不上？",a:"球门",e:"球门本来就敞开着，踢进球还得穿过它呢。"},
+  {t:"nao",q:"什么帽子不能戴在头上？",a:"螺丝帽",e:"它是拧在螺丝上的，可别往脑袋上扣。"},
+  {t:"nao",q:"什么牛从来不吃草？",a:"蜗牛",e:"蜗牛是软体动物，只啃叶子，不吃草；名字里带「牛」罢了。"},
+  {t:"nao",q:"什么马不会奔跑？",a:"木马",e:"木马是木头做的，只能在原地摇呀摇。"},
+  {t:"nao",q:"什么鱼不能下锅煮？",a:"木鱼",e:"木鱼是敲着念经用的，敲得再响也不能吃。"},
+  {t:"nao",q:"什么虎吓不倒人？",a:"壁虎",e:"壁虎趴在墙上捉蚊子，一点也不可怕（纸老虎也吓不倒人）。"},
+  {t:"nao",q:"什么狗不会汪汪叫？",a:"热狗",e:"热狗是夹了香肠的面包，当然不会叫。"},
+  {t:"nao",q:"什么鸡没有翅膀？",a:"田鸡",e:"田鸡就是青蛙，名字带「鸡」，却长着四条腿。"},
+  {t:"nao",q:"什么动物你打死了它，流的却是自己的血？",a:"蚊子",e:"蚊子吸饱了你的血，一巴掌拍下去，流出来的是你的血呀。"},
+  {t:"nao",q:"什么车子寸步难行？",a:"风车",e:"风车只会原地转圈，从来不往前走一步。"},
+  {t:"nao",q:"什么伞不能拿来挡雨？",a:"降落伞",e:"降落伞是跳伞时减慢下降速度用的，不是雨伞。"},
+  {t:"nao",q:"什么桥下面没有水？",a:"立交桥",e:"立交桥架在马路上面，桥下跑的是汽车，不是河水。"},
+  {t:"nao",q:"什么「海」里一滴水都没有？",a:"人海",e:"人山人海嘛，全是人；题海、书海也没有水。"},
+  {t:"nao",q:"什么路最窄？",a:"冤家路窄",e:"成语说的，冤家碰面，路再宽也觉得窄。"},
+  {t:"nao",q:"什么布剪不断？",a:"瀑布",e:"瀑布是哗哗流水，剪刀哪能剪断？"},
+  {t:"nao",q:"什么纸不能写字？",a:"砂纸",e:"砂纸表面全是沙粒，用来打磨木头，写字可费劲了（卫生纸也不适合写字）。"},
+  {t:"nao",q:"什么杯子不能装水？",a:"奖杯",e:"奖杯是捧着领奖的荣誉，可不能拿来喝水。"},
+  {t:"nao",q:"什么床不能睡人？",a:"河床",e:"河床是河水流动的沟底；机床、苗床也不能躺人。"},
+  {t:"nao",q:"什么东西打破了才能用？",a:"鸡蛋",e:"不打破蛋壳，怎么吃到里面的蛋液和蛋黄呢？"},
+  {t:"nao",q:"什么东西越擦越小？",a:"橡皮",e:"擦一次掉一层，越擦越瘦，最后只剩一小块。"},
+  {t:"nao",q:"什么东西有牙齿却从不咬人？",a:"梳子",e:"梳子有一排「牙」，只梳理头发；锯子的「齿」也不咬人。"},
+  {t:"nao",q:"什么东西有眼睛却看不见东西？",a:"针眼",e:"针上穿线的小孔叫「针眼」，土豆的「芽眼」、台风的「风眼」也看不见。"},
+  {t:"nao",q:"什么东西有耳朵却听不见声音？",a:"木耳",e:"木耳是长在木头上的菌类，名字里有「耳」罢了。"},
+  {t:"nao",q:"什么东西有脚却不能走路？",a:"桌子",e:"桌子有四条「腿」，却只能老老实实待着；椅子也一样。"},
+  {t:"nao",q:"什么水不能喝？",a:"薪水",e:"薪水是工资，喝不进肚子；墨水、香水也都不能喝。"},
+  {t:"nao",q:"冬天进屋还不肯脱帽的小孩，一见到谁就乖乖脱了帽子？",a:"理发师",e:"理发总得摘帽子呀，再怕冷也得脱。"},
+  {t:"nao",q:"一头牛面朝北，连续向左转三次后，尾巴朝哪边？",a:"朝下",e:"不管牛怎么转，尾巴总是自然垂向地面。"},
+  {t:"nao",q:"一个人从十米高的梯子上掉下来，却毫发无损，为什么？",a:"他从第一级台阶摔下来",e:"人是掉下来了，可离地只有十几厘米，当然没事。"},
+  {t:"nao",q:"小明的爸爸有三个儿子，大儿子叫大毛，二儿子叫二毛，三儿子叫什么？",a:"小明",e:"题目开头就说了「小明的爸爸」，第三个儿子当然就是小明。"},
+  {t:"nao",q:"三个人分三个苹果，每人分到一个，为什么篮子里还剩一个？",a:"最后一人连篮子一起端走了",e:"第三个苹果还在篮子里，连篮子一块儿归了他。"},
+  {t:"nao",q:"什么东西你有、我也有，别人叫它的次数却比你多得多？",a:"名字",e:"自己的名字平时很少喊，都是别人在叫。"},
+  {t:"nao",q:"一张长方形桌子，锯掉一个角，还剩几个角？",a:"5个（也可能是3个或4个）",e:"沿斜线锯掉一角会多出一个角变5个；正对角锯可得3个或4个，动手画画看！"},
+  {t:"nao",q:"一个西瓜切三刀，最多能切成几块？",a:"8块",e:"横一刀、竖一刀、再拦腰平切一刀，三刀两两相交，2×2×2＝8块。"},
+  {t:"nao",q:"一根绳子对折三次，从正中间剪一刀，会变成几段？",a:"9段",e:"对折 n 次再中间剪开，段数是 2 的 n 次方加 1：2³＋1＝9 段。"},
+  {t:"nao",q:"从 1 数到 100，数字「1」一共出现多少次？",a:"21次",e:"个位上的1有10次（1、11…91），十位上的1有10次（10～19），百位上的1有1次（100），共21次。"},
+  {t:"nao",q:"什么时候 1＋1 不等于 2？",a:"一堆沙加一堆沙、或写成「王」字的时候",e:"两堆沙倒一起还是一堆；写字时「一＋＋一」是个「王」字。算错的时候也不等于2！"},
+  {t:"nao",q:"什么东西越分越多？",a:"快乐（知识、爱也一样）",e:"把快乐分给朋友，两个人都会更开心，越分享越多。"},
+  {t:"nao",q:"什么东西越挖越大？",a:"坑（洞）",e:"每挖一铲，坑就更深更大一点。"},
+  {t:"nao",q:"什么东西你往前走，它就往后退，永远追不上？",a:"地平线",e:"地平线总保持在视野尽头，走多远它都跟你保持距离。"},
+  {t:"nao",q:"什么东西团团转，却总也转不出那个圈？",a:"磨盘（陀螺）",e:"磨盘绕着磨心一直打转，行程再长也没离开原地。"},
+  {t:"nao",q:"什么人一年只上一天班，却人人都盼着他来？",a:"圣诞老人",e:"每年圣诞节才「上班」派礼物，孩子们都盼着。"},
+  {t:"nao",q:"什么字人人都会念错？",a:"「错」字",e:"你念出来的正是「错」这个字，所以谁念谁「念错」。"},
+  {t:"nao",q:"什么「心」永远不会跳？",a:"中心（圆心）",e:"中心是个位置，不会怦怦跳；良心、关心也不会跳。"},
+  {t:"nao",q:"什么「头」永远不会抬起来？",a:"石头（木头）",e:"它们没有脖子，自然抬不起来。"},
+  {t:"nao",q:"什么「火」摸上去一点也不烫？",a:"萤火",e:"萤火虫发出的光叫萤火，只有微光，没有高温。"},
+  {t:"nao",q:"什么「风」吹不跑一片树叶？",a:"家风（校风、作风）",e:"这是风气、风格的风，不是吹气的风。"},
+  {t:"nao",q:"什么「口」从来不说话？",a:"门口（出口、港口）",e:"这些「口」是通道的入口，没有嘴巴。"},
+  {t:"nao",q:"什么东西每天进你家，却从来不用敲门？",a:"阳光（空气）",e:"阳光透过窗子就进来了，从来不客气。"},
+  {t:"nao",q:"什么东西吊在半空，不用绳子也不会掉下来？",a:"月亮（星星、云）",e:"它们在天上各按各的轨道运行，不用谁拴着。"},
+  {t:"nao",q:"两个人同时掉进河里，为什么只有一个人的头发湿了？",a:"另一个是光头",e:"光头没有头发，自然「头发」不会湿。"},
+  {t:"nao",q:"一只蚂蚁从高高的悬崖上掉下来，最后是怎么死的？",a:"饿死的",e:"蚂蚁身体很轻，摔不坏；从那么高飘下去，时间长得够它饿坏了。"},
+  {t:"nao",q:"太阳和月亮有可能同时出现在天空中吗？",a:"有可能",e:"晴朗的白天，有时也能看见淡淡的月亮，只是阳光太亮不易留意。"},
+  {t:"nao",q:"什么东西放久了会生锈，天天用反而亮锃锃？",a:"菜刀（剪刀）",e:"铁器放久了氧化生锈，常磨常用反而锃亮，也提醒我们多练本领。"},
+
+  /* ============ 三、谐音字趣（字谜与急转弯的融合） ============ */
+  {t:"xie",q:"什么动物最没有方向感？",a:"麋鹿",e:"「麋鹿」谐音「迷路」，当然老找不到北啦。"},
+  {t:"xie",q:"什么动物最容易摔倒？",a:"狐狸",e:"「狡猾」谐音「脚滑」，脚一滑就摔跤。"},
+  {t:"xie",q:"铅笔姓什么？",a:"萧",e:"因为要天天「削（xiāo）」铅笔，谐音姓「萧」。"},
+  {t:"xie",q:"布和纸最怕什么？",a:"不（布）怕一万，只（纸）怕万一",e:"把「不怕一万，只怕万一」换成布和纸，就是这个经典幽默。"},
+  {t:"xie",q:"什么「鱼」一出现，就有人担心要离职？",a:"鱿鱼",e:"「炒鱿鱼」就是被解雇的幽默说法。"},
+  {t:"xie",q:"哪个数字最懒，哪个数字最勤快？",a:"1最懒，2最勤快",e:"成语「一不做，二不休」：1不做，2不休息。"},
+  {t:"xie",q:"什么水果最容易让人分道扬镳？",a:"梨",e:"「梨」谐音「离」，分离、离别。"},
+  {t:"xie",q:"什么蔬菜吃了据说会变聪明？",a:"葱",e:"「葱」谐音「聪」，聪明伶俐。"},
+  {t:"xie",q:"什么蔬菜最会算账？",a:"蒜",e:"「蒜」谐音「算」，算得清清楚楚。"},
+  {t:"xie",q:"什么饮料最爱「查」案？",a:"茶",e:"「茶」谐音「查」，一查到底。"},
+  {t:"xie",q:"过年餐桌上总少不了一道菜，取「年年有余」的好兆头，是什么？",a:"鱼",e:"「鱼」谐音「余」，年年有余（鱼）。"},
+  {t:"xie",q:"考试前老师送同学一支笔，取什么好彩头？",a:"笔（必）胜",e:"「笔」谐音「必」，祝你「笔（必）胜」，下笔如有神！"},
+  {t:"xie",q:"什么动物一出场，就自带「钱」景？",a:"金钱豹",e:"名字里直接带着「金钱」二字，财气十足。"},
+  {t:"xie",q:"什么容器，名字里藏着「平平安安」的祝福？",a:"瓶",e:"「瓶」谐音「平」，花瓶、平安瓶都讨个平安的彩头。"},
+
+  {t:"zi",q:"一个「日」字加一笔，能变出多少个不同的字？看谁说得最多！",a:"至少9个",e:"目、白、田、由、甲、申、电、旧、旦……汉字加一笔的脑洞可真不小。"},
+  {t:"zi",q:"一个「木」字加一笔，能变出哪些字？",a:"本、末、未、术、禾",e:"加一笔位置不同，意思完全不同：树根是「本」，树梢是「末」。"},
+  {t:"zi",q:"哪个字加一笔变成「太」，减一笔变成「人」？",a:"大",e:"「大」加一点是「太」，去掉一横就是「人」，一加一减考的是拆字眼光。"},
+  {t:"nao",q:"「一加一」打一字是「王」，那什么时候 1＋1 又乖乖等于 2？",a:"认真做算术的时候",e:"字谜里把「＋」也算进笔画，算术里就按数学算，换个赛道答案就变啦。"},
+  {t:"zi",q:"字谜「一口咬掉牛尾巴」打一字；那「一人一张口」打一字，是什么？",a:"告；合",e:"第一题是「告」，第二题「人」下加「口」是「合」，连着猜更过瘾。"},
+  {t:"nao",q:"字谜问「画时圆，写时方」打一字；脑筋急转弯问「每天升起来又落下去」打一物，答案分别是什么？",a:"日；太阳",e:"同一个「日」字，字谜猜汉字、急转弯猜天文，这正是两类题目融为一体的妙处！"}
+];
+
+
+const CAT = { zi:"猜字谜", nao:"脑筋急转弯", xie:"谐音字趣" };
+const $ = id => document.getElementById(id);
+let category = "zi";
+let order = [];
+let pos = 0;
+let seen = new Set();
+let revealed = false;
+let hintLevel = 0;
+
+function shuffled(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function indicesForCat(c){
+  const res=[];
+  QUESTIONS.forEach((q,i)=>{ if(q.t===c) res.push(i); });
+  return res;
+}
+function rebuildOrder(keepIndex){
+  order = shuffled(indicesForCat(category));
+  pos = 0;
+  if(keepIndex!=null){
+    const found = order.indexOf(keepIndex);
+    if(found>=0) pos=found;
+  }
+  showCurrent();
+}
+function currentIndex(){ return order[pos]; }
+function currentQ(){ return QUESTIONS[currentIndex()]; }
+
+function beep(freq, dur){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    const ac = new Ctx();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(.07, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime+dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime+dur);
+    setTimeout(()=>ac.close(), dur*1000+100);
+  }catch(e){}
+}
+
+function showCurrent(){
+  const idx = currentIndex(), q = currentQ();
+  revealed = false; hintLevel = 0;
+  $("qNo").textContent = "第 " + String(pos+1).padStart(3,"0") + " / " + String(order.length).padStart(3,"0") + " 题";
+  $("qCat").textContent = CAT[q.t];
+  $("qCat").className = "badge " + q.t;
+  $("qText").textContent = q.q;
+  $("hintArea").classList.remove("show");
+  $("answerArea").classList.remove("show");
+  $("btnHint").disabled = false;
+  $("btnHint").style.opacity = "";
+  $("ansText").textContent = q.a;
+  $("ansExp").textContent = q.e;
+  $("btnReveal").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> 揭晓答案';
+  seen.add(idx);
+}
+function reveal(){
+  if(revealed) return;
+  revealed = true;
+  $("answerArea").classList.add("show");
+  $("btnReveal").textContent = "答案已揭晓";
+  $("btnHint").disabled = true;
+  $("btnHint").style.opacity = ".5";
+  beep(660,.12);
+  $("answerArea").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function giveHint(){
+  if(revealed) return;
+  const a = currentQ().a.replace(/（.*?）/g,"").trim();
+  const main = a.split("（")[0].trim();
+  hintLevel = Math.min(2, hintLevel+1);
+  $("hintText").textContent = hintLevel===1
+    ? "提示 1：答案共「" + main.length + "」个字（或数字/词语），先想想它的意思。"
+    : "提示 2：答案共「" + main.length + "」个字，第一个字是「" + main.charAt(0) + "」，再猜猜看！";
+  $("hintArea").classList.add("show");
+  beep(520,.08);
+}
+function next(){ pos=(pos+1)%order.length; showCurrent(); }
+function prev(){ pos=(pos-1+order.length)%order.length; showCurrent(); }
+function randomPick(){
+  const unseen = order.filter(i=>!seen.has(i));
+  const pool = unseen.length ? unseen : order;
+  pos = order.indexOf(pool[Math.floor(Math.random()*pool.length)]);
+  showCurrent();
+  beep(440,.07);
+}
+
+/* 按钮事件 */
+$("catTabs").addEventListener("click", e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll("#catTabs .chip").forEach(x=>x.classList.toggle("active",x===b));
+  category=b.dataset.cat;
+  rebuildOrder();
+});
+$("btnReveal").onclick = reveal;
+$("btnHint").onclick = giveHint;
+$("btnNext").onclick = next;
+$("btnPrev").onclick = prev;
+$("btnRandom").onclick = randomPick;
+$("btnBig").onclick = ()=>{
+  document.body.classList.toggle("big-text");
+  $("btnBig").style.background = document.body.classList.contains("big-text") ? "rgba(255,211,110,.35)" : "";
+};
+$("btnReset").onclick = ()=>{
+  seen.clear();
+  rebuildOrder();
+  beep(580,.07);
+};
+
+/* 题库总览 */
+function renderBank(){
+  const kw = $("bankSearch").value.trim();
+  const f = $("bankFilter").querySelector(".active").dataset.f;
+  const showA = $("bankShowAnswer").checked;
+  let html="", cnt=0;
+  QUESTIONS.forEach((q,i)=>{
+    if(f!=="all" && q.t!==f) return;
+    if(kw && !(q.q+q.a+q.e).includes(kw)) return;
+    cnt++;
+    html += `<div class="bank-item" data-idx="${i}">
+      <div class="bank-idx">${String(i+1).padStart(3,"0")}</div>
+      <div class="bank-body">
+        <div class="bank-q"><span class="badge ${q.t}" style="margin-right:6px;padding:2px 8px;font-size:10px">${CAT[q.t]}</span>${q.q}</div>
+        <div class="bank-a ${showA?"":"hidden"}">${showA ? "答案："+q.a+"　｜　"+q.e : "点击此题跳转到主舞台"}</div>
+      </div>
+    </div>`;
+  });
+  $("bankCount").textContent = cnt + " 题";
+  $("bankList").innerHTML = html || '<div style="padding:30px;text-align:center;color:var(--muted)">没有找到相关题目</div>';
+}
+$("btnBank").onclick = ()=>{ renderBank(); $("bankModal").classList.add("show"); };
+$("btnCloseBank").onclick = ()=>$("bankModal").classList.remove("show");
+$("bankModal").addEventListener("click", e=>{ if(e.target===$("bankModal")) $("bankModal").classList.remove("show"); });
+$("bankSearch").oninput = renderBank;
+$("bankShowAnswer").onchange = renderBank;
+$("bankFilter").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#bankFilter button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); renderBank();
+});
+$("bankList").addEventListener("click", e=>{
+  const item=e.target.closest(".bank-item"); if(!item) return;
+  const idx=+item.dataset.idx;
+  category=QUESTIONS[idx].t;
+  document.querySelectorAll("#catTabs .chip").forEach(x=>x.classList.toggle("active",x.dataset.cat===category));
+  rebuildOrder(idx);
+  $("bankModal").classList.remove("show");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* 键盘快捷键 */
+document.addEventListener("keydown", e=>{
+  if($("bankModal").classList.contains("show")){
+    if(e.key==="Escape") $("bankModal").classList.remove("show");
+    return;
+  }
+  if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+  if(e.code==="Space"){ e.preventDefault(); reveal(); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); next(); }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); prev(); }
+  else if(e.key.toLowerCase()==="r"){ randomPick(); }
+  else if(e.key.toLowerCase()==="h"){ giveHint(); }
+});
+
+rebuildOrder();
+</script>
+</body>
+</html>
